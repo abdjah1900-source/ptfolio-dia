@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Masrivi et RH (maquette fictive)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1c2733; --muted:#6b7785; --line:#e3e8ee;
+    --c1:#1f6feb; --c2:#12a594; --c3:#f0a020; --c4:#d6455d; --c5:#7a5af8;
+    --ok:#12805c; --warn:#b7791f; --bad:#c0392b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#10151c; --card:#18202a; --ink:#e8edf3; --muted:#93a1b1; --line:#2a3542; }
+  }
+  :root[data-palette="emeraude"]{--c1:#0f7b5f;--c2:#c9962b;--c3:#2f6690;--c4:#b5443b;--c5:#6a4c93}
+  :root[data-palette="ocean"]{--c1:#0b5ed7;--c2:#00a6a6;--c3:#ff9f1c;--c4:#e63946;--c5:#5e60ce}
+  :root[data-palette="sable"]{--c1:#8a5a2b;--c2:#2a9d8f;--c3:#e9c46a;--c4:#c0392b;--c5:#264653}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:18px 24px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .badge{background:#fff3cd;color:#7a5b00;border:1px solid #f0d77a;border-radius:999px;padding:4px 12px;font-size:12px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+  nav{display:flex;gap:6px;padding:14px 24px 0}
+  nav button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  nav button.on{color:var(--c1);border-color:var(--c1)}
+  main{padding:18px 24px 32px;max-width:1400px;margin:0 auto}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+  .kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .l{font-size:12px;color:var(--muted)}
+  .kpi .v{font-size:26px;font-weight:700;margin:4px 0 2px}
+  .kpi .d{font-size:12px}
+  .up{color:var(--ok)} .down{color:var(--bad)} .flat{color:var(--muted)}
+  .row{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:14px}
+  .ch{position:relative;height:250px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  .pill{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+  .p-ok{background:#d9f3e8;color:#0d5b40}.p-warn{background:#fdecc8;color:#7a5200}.p-bad{background:#f9d6d1;color:#8c241a}
+  .tab{display:none}.tab.on{display:block}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:0 24px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Pilotage Masrivi et Ressources Humaines</h1>
+    <div class="sub">Banque commerciale, Mauritanie · Maquette illustrative</div>
+  </div>
+  <div class="controls">
+    <span class="badge">Données fictives, non officielles</span>
+    <select id="palette" aria-label="Palette de couleurs">
+      <option value="emeraude">Palette Émeraude</option>
+      <option value="ocean">Palette Océan</option>
+      <option value="sable">Palette Sable</option>
+    </select>
+    <select id="period" aria-label="Période">
+      <option value="12">12 derniers mois</option>
+      <option value="6">6 derniers mois</option>
+      <option value="3">3 derniers mois</option>
+    </select>
+  </div>
+</header>
+<nav>
+  <button class="on" data-tab="masrivi">Application Masrivi</button>
+  <button data-tab="rh">Ressources humaines</button>
+  <button data-tab="reseau">Agences et cartes</button>
+</nav>
+
+<main>
+<!-- ========== MASRIVI ========== -->
+<section id="masrivi" class="tab on">
+  <div class="grid kpis" id="k-masrivi"></div>
+  <div class="grid row">
+    <div class="card"><h3>Utilisateurs actifs mensuels</h3><div class="ch"><canvas id="mau"></canvas></div></div>
+    <div class="card"><h3>Transactions par type (milliers)</h3><div class="ch"><canvas id="txtype"></canvas></div></div>
+  </div>
+  <div class="grid row">
+    <div class="card"><h3>Disponibilité et incidents</h3><div class="ch"><canvas id="uptime"></canvas></div></div>
+    <div class="card"><h3>Utilisateurs par système</h3><div class="ch"><canvas id="os"></canvas></div></div>
+    <div class="card"><h3>Utilisateurs actifs par zone</h3><div class="ch"><canvas id="zone"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h3>Derniers incidents et tickets</h3>
+    <table>
+      <thead><tr><th>Réf.</th><th>Sujet</th><th>Canal</th><th>Priorité</th><th>Statut</th><th>Délai</th></tr></thead>
+      <tbody id="tickets"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ========== RH ========== -->
+<section id="rh" class="tab">
+  <div class="grid kpis" id="k-rh"></div>
+  <div class="grid row">
+    <div class="card"><h3>Effectif par direction</h3><div class="ch"><canvas id="dir"></canvas></div></div>
+    <div class="card"><h3>Recrutements et départs</h3><div class="ch"><canvas id="mvt"></canvas></div></div>
+  </div>
+  <div class="grid row">
+    <div class="card"><h3>Pyramide des âges</h3><div class="ch"><canvas id="age"></canvas></div></div>
+    <div class="card"><h3>Répartition par genre et par niveau</h3><div class="ch"><canvas id="genre"></canvas></div></div>
+    <div class="card"><h3>Heures de formation par thème</h3><div class="ch"><canvas id="form"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h3>Postes ouverts</h3>
+    <table>
+      <thead><tr><th>Poste</th><th>Direction</th><th>Site</th><th>Candidats</th><th>Ouvert depuis</th><th>Statut</th></tr></thead>
+      <tbody id="postes"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ========== RESEAU ========== -->
+<section id="reseau" class="tab">
+  <div class="grid kpis" id="k-reseau"></div>
+  <div class="grid row">
+    <div class="card"><h3>Cartes actives par type (milliers)</h3><div class="ch"><canvas id="cartes"></canvas></div></div>
+    <div class="card"><h3>Part des opérations digitales vs agence</h3><div class="ch"><canvas id="digi"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h3>Performance des agences</h3>
+    <table>
+      <thead><tr><th>Agence</th><th>Ville</th><th>Effectif</th><th>Clients actifs</th><th>Adoption Masrivi</th><th>Attente moyenne</th></tr></thead>
+      <tbody id="agences"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer>Toutes les valeurs de cette page sont inventées à des fins de démonstration. Montants en MRU (ouguiya).</footer>
+
+<script>
+const months=['Déc','Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov'];
+const data={
+  mau:[31200,32800,34100,36500,37900,39800,41200,43100,44600,45900,47200,48200],
+  uptime:[99.4,99.6,99.2,99.7,99.5,99.8,99.1,99.6,99.7,99.4,99.8,99.7],
+  incidents:[5,4,7,3,4,2,8,3,3,5,2,3],
+  rec:[3,2,4,6,3,5,2,4,7,3,5,4],
+  dep:[2,3,1,2,3,2,4,1,2,3,2,2]
+};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C=()=>[css('--c1'),css('--c2'),css('--c3'),css('--c4'),css('--c5')];
+let charts=[];
+
+function kpi(l,v,d,cls){return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d ${cls}">${d}</div></div>`}
+
+function fill(){
+  document.getElementById('k-masrivi').innerHTML=[
+    kpi('Utilisateurs actifs (mois)','48 200','▲ +2,1 % vs mois préc.','up'),
+    kpi('Nouvelles inscriptions','3 150','▲ +8,4 %','up'),
+    kpi('Transactions (mois)','412 000','▲ +5,6 %','up'),
+    kpi('Volume traité','1,86 Md MRU','▲ +4,2 %','up'),
+    kpi('Taux de réussite','98,4 %','▼ -0,2 pt','down'),
+    kpi('Disponibilité','99,7 %','Objectif 99,5 %','up'),
+    kpi('Note stores','4,3 / 5','= stable','flat'),
+    kpi('Tickets ouverts','87','▼ -12 vs sem. préc.','up')
+  ].join('');
+  document.getElementById('k-rh').innerHTML=[
+    kpi('Effectif total','412','▲ +9 sur 12 mois','up'),
+    kpi('Part de femmes','38 %','▲ +1,5 pt','up'),
+    kpi('Turnover annuel','6,2 %','▼ -0,8 pt','up'),
+    kpi('Absentéisme','3,1 %','▲ +0,3 pt','down'),
+    kpi('Heures formation / agent','21 h','Objectif 24 h','flat'),
+    kpi('Postes ouverts','14','5 prioritaires','flat'),
+    kpi('Ancienneté moyenne','7,4 ans','= stable','flat'),
+    kpi('Délai moyen de recrutement','46 jours','▼ -6 jours','up')
+  ].join('');
+  const t=[
+    ['INC-2041','Lenteur sur virements inter-banques','Monitoring','Haute','En cours','2 h'],
+    ['TK-8812','Code OTP non reçu (opérateur)','Support','Moyenne','En cours','5 h'],
+    ['TK-8807','Échec paiement facture eau/électricité','Agence','Haute','Escaladé','9 h'],
+    ['TK-8798','Mise à jour iOS : écran bloqué','Stores','Moyenne','Résolu','1 j'],
+    ['TK-8790','Demande de réinitialisation du PIN','Support','Basse','Résolu','30 min']
+  ];
+  const cls={'En cours':'p-warn','Escaladé':'p-bad','Résolu':'p-ok'};
+  document.getElementById('tickets').innerHTML=t.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="pill ${cls[r[4]]}">${r[4]}</span></td><td>${r[5]}</td></tr>`).join('');
+  const p=[
+    ['Chargé de support digital','Digital et canaux','Nouakchott','34','18 j','Ouvert'],
+    ['Analyste risque crédit','Risques','Nouakchott','21','41 j','Entretiens'],
+    ['Conseiller clientèle','Réseau','Nouadhibou','47','25 j','Ouvert'],
+    ['Développeur mobile','Systèmes d\'information','Nouakchott','12','63 j','Prioritaire'],
+    ['Gestionnaire paie','Ressources humaines','Nouakchott','19','12 j','Ouvert'],
+    ['Chargé conformité','Conformité','Nouakchott','9','55 j','Prioritaire']
+  ];
+  document.getElementById('k-reseau').innerHTML=[
+    kpi('Agences','24','2 nouvelles en 12 mois','up'),
+    kpi('Clients actifs','186 000','▲ +3,9 %','up'),
+    kpi('Cartes actives','72 400','▲ +6,1 %','up'),
+    kpi('Adoption Masrivi','26 %','▲ +2,4 pts','up'),
+    kpi('Attente moyenne agence','14 min','▼ -2 min','up'),
+    kpi('Opérations digitales','58 %','▲ +4 pts','up')
+  ].join('');
+  const ag=[
+    ['Agence Capitale','Nouakchott','42','21 400','34 %','9 min'],
+    ['Agence Tevragh Zeina','Nouakchott','31','17 900','38 %','8 min'],
+    ['Agence Nouadhibou','Nouadhibou','28','14 200','27 %','13 min'],
+    ['Agence Rosso','Rosso','14','6 800','19 %','18 min'],
+    ['Agence Kiffa','Kiffa','12','5 400','16 %','21 min'],
+    ['Agence Atar','Atar','10','4 100','14 %','19 min']
+  ];
+  document.getElementById('agences').innerHTML=ag.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+  const pc={'Ouvert':'p-ok','Entretiens':'p-warn','Prioritaire':'p-bad'};
+  document.getElementById('postes').innerHTML=p.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="pill ${pc[r[5]]}">${r[5]}</span></td></tr>`).join('');
+}
+
+function draw(){
+  charts.forEach(c=>c.destroy()); charts=[];
+  const n=+document.getElementById('period').value, sl=a=>a.slice(-n), lab=sl(months), col=C();
+  const grid=css('--line'), tick=css('--muted');
+  Chart.defaults.color=tick; Chart.defaults.font.size=11;
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10}}},scales:{x:{grid:{display:false}},y:{grid:{color:grid}}}};
+  const mk=(id,cfg)=>charts.push(new Chart(document.getElementById(id),cfg));
+  const noScale={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}};
+
+  mk('mau',{type:'line',data:{labels:lab,datasets:[{label:'Actifs',data:sl(data.mau),borderColor:col[0],backgroundColor:col[0]+'22',fill:true,tension:.3}]},options:{...base,plugins:{legend:{display:false}}}});
+  mk('txtype',{type:'bar',data:{labels:['Virements','Factures','Recharges','Retrait sans carte','Marchands'],datasets:[{data:[142,96,88,47,39],backgroundColor:col}]},options:{...base,indexAxis:'y',plugins:{legend:{display:false}}}});
+  mk('uptime',{data:{labels:lab,datasets:[
+    {type:'line',label:'Disponibilité %',data:sl(data.uptime),borderColor:col[1],yAxisID:'y',tension:.3},
+    {type:'bar',label:'Incidents',data:sl(data.incidents),backgroundColor:col[3]+'99',yAxisID:'y1'}]},
+    options:{...base,scales:{x:{grid:{display:false}},y:{min:98.5,max:100,grid:{color:grid}},y1:{position:'right',grid:{display:false},beginAtZero:true}}}});
+  mk('os',{type:'doughnut',data:{labels:['Android','iOS'],datasets:[{data:[78,22],backgroundColor:[col[1],col[0]],borderWidth:0}]},options:noScale});
+  mk('zone',{type:'bar',data:{labels:['Nouakchott','Nouadhibou','Rosso','Kiffa','Atar','Autres'],datasets:[{data:[26400,7100,3900,3200,2600,5000],backgroundColor:col[4]}]},options:{...base,plugins:{legend:{display:false}}}});
+
+  mk('cartes',{type:'bar',data:{labels:['Débit nationale','Débit internationale','Prépayée','Crédit'],datasets:[{data:[41.2,16.5,11.3,3.4],backgroundColor:col}]},options:{...base,plugins:{legend:{display:false}}}});
+  mk('digi',{type:'line',data:{labels:lab,datasets:[{label:'Digital %',data:sl([42,43,45,46,48,49,51,52,54,55,57,58]),borderColor:col[1],tension:.3},{label:'Agence %',data:sl([58,57,55,54,52,51,49,48,46,45,43,42]),borderColor:col[2],tension:.3}]},options:base});
+  mk('dir',{type:'bar',data:{labels:['Réseau agences','Opérations','Systèmes d\'info','Risques et conformité','Commercial','Support et RH'],datasets:[{data:[168,74,41,38,52,39],backgroundColor:col[0]}]},options:{...base,indexAxis:'y',plugins:{legend:{display:false}}}});
+  mk('mvt',{type:'bar',data:{labels:lab,datasets:[{label:'Recrutements',data:sl(data.rec),backgroundColor:col[1]},{label:'Départs',data:sl(data.dep),backgroundColor:col[3]}]},options:base});
+  mk('age',{type:'bar',data:{labels:['< 25','25-34','35-44','45-54','55+'],datasets:[{label:'Femmes',data:[14,62,48,25,8],backgroundColor:col[4]},{label:'Hommes',data:[11,88,92,48,16],backgroundColor:col[0]}]},options:base});
+  mk('genre',{type:'bar',data:{labels:['Direction','Cadres','Agents de maîtrise','Employés'],datasets:[{label:'Femmes %',data:[24,33,40,42],backgroundColor:col[4]},{label:'Hommes %',data:[76,67,60,58],backgroundColor:col[0]}]},options:{...base,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100,grid:{color:grid}}}}});
+  mk('form',{type:'doughnut',data:{labels:['Conformité LCB-FT','Digital et Masrivi','Relation client','Management','Sécurité SI'],datasets:[{data:[2900,1900,1700,1300,850],backgroundColor:col,borderWidth:0}]},options:noScale});
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on'); document.getElementById(b.dataset.tab).classList.add('on'); draw();
+});
+document.getElementById('period').onchange=draw;
+const pal=document.getElementById('palette');
+try{pal.value=localStorage.getItem('pal')||'emeraude'}catch(e){}
+function applyPal(){document.documentElement.dataset.palette=pal.value;try{localStorage.setItem('pal',pal.value)}catch(e){}draw()}
+pal.onchange=applyPal;
+document.documentElement.dataset.palette=pal.value;
+fill(); draw();
+</script>
+</body>
+</html>
